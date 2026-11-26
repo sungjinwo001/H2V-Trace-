@@ -1,0 +1,578 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="H2V-TRACE: proposta de plataforma tecnológica para monitoramento e rastreabilidade de processos associados ao Hidrogênio Verde.">
+<title>H2V-TRACE | Plataforma de Monitoramento</title>
+
+<style>
+:root {
+    --bg:#071410;
+    --bg2:#0b1c15;
+    --card:#10251c;
+    --green:#7cf2a3;
+    --green2:#24c875;
+    --white:#f2f8f4;
+    --muted:#a1b8aa;
+    --border:rgba(124,242,163,.17);
+}
+*{margin:0;padding:0;box-sizing:border-box;scroll-behavior:smooth}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--white);line-height:1.7}
+a{text-decoration:none;color:inherit}
+.container{width:90%;max-width:1200px;margin:auto}
+section{padding:95px 0;scroll-margin-top:75px}
+.tag{color:var(--green);font-size:.78rem;letter-spacing:3px;text-transform:uppercase;font-weight:bold}
+.section-title{font-size:clamp(2rem,4vw,2.8rem);line-height:1.2;margin:12px 0}
+.section-subtitle{color:var(--muted);max-width:760px;margin-bottom:40px}
+.highlight{color:var(--green)}
+.btn{display:inline-block;background:var(--green);color:#071410;padding:13px 23px;border-radius:7px;font-weight:bold;transition:.3s}
+.btn:hover{background:#b0ffc6;transform:translateY(-3px)}
+.btn-outline{background:transparent;border:1px solid var(--green);color:var(--green);margin-left:10px}
+.card{background:var(--card);border:1px solid var(--border);padding:28px;border-radius:14px;transition:.3s}
+.card:hover{border-color:var(--green);transform:translateY(-4px)}
+.card h3{color:var(--green);margin-bottom:12px}
+.card p{color:var(--muted)}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+header{position:fixed;top:0;width:100%;z-index:1000;background:rgba(7,20,16,.94);backdrop-filter:blur(15px);border-bottom:1px solid var(--border)}
+.navbar{display:flex;justify-content:space-between;align-items:center;padding:17px 0}
+.logo{font-size:1.5rem;font-weight:bold}
+.logo span,footer span{color:var(--green)}
+.nav-links{display:flex;gap:20px;list-style:none}
+.nav-links a{font-size:.84rem;color:var(--muted);transition:.2s}
+.nav-links a:hover{color:var(--green)}
+.menu-btn{display:none;background:none;color:white;border:0;font-size:1.8rem}
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:110px;background:radial-gradient(circle at 78% 45%,rgba(36,200,117,.14),transparent 35%),linear-gradient(120deg,#071410,#0b2017)}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:45px}
+.hero h1{font-size:clamp(3.5rem,8vw,6rem);line-height:1.05;margin:20px 0}
+.hero p{color:var(--muted);max-width:650px;font-size:1.1rem;margin-bottom:28px}
+.hero-visual{display:flex;justify-content:center;align-items:center;min-height:350px}
+.h-circle{width:280px;height:280px;border:1px solid #7cf2a366;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 0 70px #24c87522}
+.h-circle:before{content:"";position:absolute;inset:20px;border:1px dashed var(--green);border-radius:50%;animation:rotate 25s linear infinite}
+.h-circle:after{content:"";position:absolute;inset:45px;border:1px solid #7cf2a333;border-radius:50%}
+.h-text{text-align:center;z-index:1}
+.h-text strong{display:block;font-size:5rem;color:var(--green)}
+.h-text span{letter-spacing:4px;color:var(--muted);font-size:.8rem}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:40px}
+.stat{border-left:2px solid var(--green);padding-left:15px}
+.stat strong{display:block;font-size:1.5rem;color:var(--green)}
+.stat span{font-size:.8rem;color:var(--muted)}
+.problem{border-left:3px solid var(--green)}
+.number{font-size:2.3rem;color:var(--green);font-weight:bold}
+.flow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:13px;margin-top:40px}
+.flow-box{border:1px solid var(--green);background:#7cf2a309;border-radius:10px;padding:20px;text-align:center;min-width:160px}
+.flow-box strong{color:var(--green)}
+.flow-arrow{font-size:1.5rem;color:var(--green)}
+.sensor-icon{font-size:2rem;margin-bottom:12px}
+.sensor-label{display:inline-block;color:var(--green);border:1px solid var(--border);border-radius:20px;padding:5px 10px;font-size:.75rem;margin-top:15px}
+.dark-section{background:var(--bg2)}
+.dashboard{background:#0a1913;border:1px solid var(--border);border-radius:17px;padding:28px}
+.dashboard-head{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.demo{color:#ffcf5a;background:#ffcf5a12;padding:7px 12px;border-radius:20px;font-size:.75rem}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.metric{background:var(--card);padding:22px;border-radius:10px}
+.metric small{color:var(--muted)}
+.metric strong{display:block;color:var(--green);font-size:2rem}
+.chart{height:220px;display:flex;align-items:end;gap:12px;padding:15px;border-left:1px solid var(--border);border-bottom:1px solid var(--border);margin-top:25px}
+.bar{flex:1;background:linear-gradient(to top,#24c875,#7cf2a3);border-radius:5px 5px 0 0;min-width:8px}
+.chart-labels{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-top:8px}
+.note{font-size:.82rem;color:var(--muted);margin-top:20px}
+.step{display:flex;gap:18px;align-items:flex-start}
+.step-number{background:#7cf2a31b;color:var(--green);font-weight:bold;padding:12px;border-radius:8px}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{padding:15px;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--green)}
+td{color:var(--muted)}
+.table-wrap{overflow-x:auto}
+.conclusion{text-align:center;background:radial-gradient(circle at center,#24c87515,transparent 65%)}
+.conclusion p{max-width:800px;margin:20px auto;color:var(--muted)}
+footer{background:#06100c;border-top:1px solid var(--border);padding:35px 0}
+.footer-content{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+footer p{color:var(--muted);font-size:.85rem}
+@media(max-width:950px){
+.nav-links{gap:10px}
+.nav-links a{font-size:.74rem}
+.grid-4{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+.menu-btn{display:block}
+.nav-links{display:none;position:absolute;top:70px;left:0;width:100%;padding:22px;background:#071410;flex-direction:column;border-bottom:1px solid var(--border)}
+.nav-links.active{display:flex}
+.hero-grid{grid-template-columns:1fr;text-align:center}
+.hero p{margin:0 auto 25px}
+.hero-visual{min-height:280px}
+.grid-2,.grid-3,.grid-4,.metrics{grid-template-columns:1fr}
+.stats{grid-template-columns:1fr 1fr}
+.section-title{font-size:2rem}
+section{padding:70px 0}
+.btn-outline{margin:12px 0 0}
+.flow-arrow{transform:rotate(90deg)}
+.dashboard{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="container navbar">
+<a href="#inicio" class="logo">H2V<span>-TRACE</span></a>
+<button class="menu-btn" id="menuBtn" aria-label="Abrir menu">☰</button>
+<ul class="nav-links" id="navLinks">
+<li><a href="#inicio">Início</a></li>
+<li><a href="#projeto">Projeto</a></li>
+<li><a href="#objetivos">Objetivos</a></li>
+<li><a href="#funcionamento">Funcionamento</a></li>
+<li><a href="#sensores">Sensores</a></li>
+<li><a href="#dashboard">Dashboard</a></li>
+<li><a href="#resultados">Resultados</a></li>
+</ul>
+</div>
+</header>
+
+<!-- 01. APRESENTAÇÃO -->
+
+<section class="hero" id="inicio">
+<div class="container hero-grid">
+<div>
+<span class="tag">Tecnologia • Energia • Sustentabilidade</span>
+<h1>H2V-<span class="highlight">TRACE</span></h1>
+<p>
+Uma proposta de plataforma tecnológica para monitoramento,
+organização de dados e rastreabilidade de processos associados
+à produção de Hidrogênio Verde.
+</p>
+<a href="#projeto" class="btn">Conheça o projeto</a>
+<a href="#funcionamento" class="btn btn-outline">Como funciona</a>
+
+<div class="stats">
+<div class="stat"><strong>IoT</strong><span>Integração tecnológica</span></div>
+<div class="stat"><strong>H₂V</strong><span>Hidrogênio Verde</span></div>
+<div class="stat"><strong>Dados</strong><span>Monitoramento</span></div>
+</div>
+</div>
+<div class="hero-visual">
+<div class="h-circle">
+<div class="h-text"><strong>H₂</strong><span>GREEN ENERGY</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 02. SOBRE -->
+
+<section id="projeto">
+<div class="container">
+<span class="tag">01 / Apresentação</span>
+<h2 class="section-title">Conheça o <span class="highlight">projeto</span></h2>
+<p class="section-subtitle">
+O H2V-TRACE propõe aproximar a tecnologia digital
+dos desafios de monitoramento e rastreabilidade
+associados ao Hidrogênio Verde.
+</p>
+
+<div class="grid-2">
+<div class="card">
+<h3>Contextualização</h3>
+<p>
+O Hidrogênio Verde é produzido por meio da eletrólise
+da água utilizando eletricidade de fontes renováveis.
+Ele apresenta potencial de contribuição para a
+descarbonização de diferentes setores da economia.
+</p>
+</div>
+<div class="card">
+<h3>Importância do monitoramento</h3>
+<p>
+A produção de hidrogênio envolve diferentes variáveis
+operacionais. A coleta e a organização dessas
+informações podem facilitar a compreensão do processo
+e apoiar avaliações de desempenho.
+</p>
+</div>
+<div class="card problem">
+<h3>Situação-problema</h3>
+<p>
+Como reunir e organizar informações relevantes
+de processos associados ao Hidrogênio Verde,
+permitindo seu acompanhamento e sua análise
+de maneira acessível e estruturada?
+</p>
+</div>
+<div class="card">
+<h3>Justificativa</h3>
+<p>
+A integração entre sensores e plataformas digitais
+pode ampliar o acesso aos dados, melhorar a
+organização de registros e contribuir para o
+desenvolvimento de soluções tecnológicas
+relacionadas à transição energética.
+</p>
+</div>
+<div class="card" style="grid-column:1/-1">
+<h3>Solução proposta</h3>
+<p>
+Desenvolver uma plataforma digital que receba
+informações de sensores integrados a um
+microcontrolador, organize os registros e
+apresente indicadores por meio de um painel
+de monitoramento. A proposta busca estabelecer
+uma estrutura de rastreabilidade das informações
+relacionadas ao processo.
+</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 03. OBJETIVOS -->
+
+<section id="objetivos" class="dark-section">
+<div class="container">
+<span class="tag">02 / Direcionamento</span>
+<h2 class="section-title">Objetivos do <span class="highlight">H2V-TRACE</span></h2>
+<p class="section-subtitle">
+O projeto está organizado em torno de um objetivo
+geral e de metas específicas de desenvolvimento.
+</p>
+
+<div class="card" style="margin-bottom:22px">
+<h3>Objetivo geral</h3>
+<p>
+Desenvolver uma proposta de plataforma tecnológica
+para aquisição, organização, visualização e
+rastreabilidade de dados associados ao monitoramento
+de processos de produção de Hidrogênio Verde.
+</p>
+</div>
+
+<div class="grid-3">
+<div class="card"><div class="number">01</div><h3>Monitorar</h3><p>Propor a coleta de variáveis físicas e operacionais por sensores.</p></div>
+<div class="card"><div class="number">02</div><h3>Integrar</h3><p>Conectar dispositivos de aquisição à plataforma digital.</p></div>
+<div class="card"><div class="number">03</div><h3>Organizar</h3><p>Estruturar registros para facilitar sua consulta e interpretação.</p></div>
+<div class="card"><div class="number">04</div><h3>Visualizar</h3><p>Apresentar indicadores e gráficos em uma interface acessível.</p></div>
+<div class="card"><div class="number">05</div><h3>Rastrear</h3><p>Permitir o acompanhamento histórico das informações coletadas.</p></div>
+<div class="card"><div class="number">06</div><h3>Avaliar</h3><p>Apoiar análises de parâmetros relevantes ao processo.</p></div>
+</div>
+</div>
+</section>
+
+<!-- 04. FUNCIONAMENTO -->
+
+<section id="funcionamento">
+<div class="container">
+<span class="tag">03 / Arquitetura tecnológica</span>
+<h2 class="section-title">Como funciona o <span class="highlight">sistema?</span></h2>
+<p class="section-subtitle">
+A arquitetura proposta conecta a aquisição de dados
+à sua apresentação em uma interface digital.
+</p>
+
+<div class="grid-2">
+<div class="card">
+<h3>1. Aquisição de dados</h3>
+<p>Sensores compatíveis realizam medições de variáveis selecionadas do processo.</p>
+</div>
+<div class="card">
+<h3>2. Comunicação</h3>
+<p>O microcontrolador recebe os sinais e prepara as informações para transmissão.</p>
+</div>
+<div class="card">
+<h3>3. Processamento</h3>
+<p>A plataforma recebe, estrutura e organiza os registros de acordo com os parâmetros definidos.</p>
+</div>
+<div class="card">
+<h3>4. Visualização</h3>
+<p>Os dados podem ser apresentados em gráficos, indicadores e históricos de acompanhamento.</p>
+</div>
+</div>
+
+<div class="flow">
+<div class="flow-box"><strong>SENSORES</strong><p>Coleta</p></div>
+<div class="flow-arrow">→</div>
+<div class="flow-box"><strong>ESP32</strong><p>Aquisição</p></div>
+<div class="flow-arrow">→</div>
+<div class="flow-box"><strong>H2V-TRACE</strong><p>Processamento</p></div>
+<div class="flow-arrow">→</div>
+<div class="flow-box"><strong>DASHBOARD</strong><p>Visualização</p></div>
+</div>
+</div>
+</section>
+
+<!-- 05. SENSORES -->
+
+<section id="sensores" class="dark-section">
+<div class="container">
+<span class="tag">04 / Instrumentação</span>
+<h2 class="section-title">Sensores e <span class="highlight">componentes</span></h2>
+<p class="section-subtitle">
+A integração dos sensores amplia as possibilidades
+de monitoramento. Os componentes abaixo representam
+opções previstas para a arquitetura do projeto.
+</p>
+
+<div class="grid-3">
+<div class="card">
+<div class="sensor-icon">💧</div>
+<h3>Sensor de fluxo</h3>
+<p>Permite acompanhar a vazão de água em sistemas hidráulicos compatíveis.</p>
+<span class="sensor-label">Fluxo de água</span>
+</div>
+<div class="card">
+<div class="sensor-icon">🌡️</div>
+<h3>Sensor de temperatura</h3>
+<p>Registra variações térmicas em pontos selecionados do sistema.</p>
+<span class="sensor-label">Temperatura</span>
+</div>
+<div class="card">
+<div class="sensor-icon">📈</div>
+<h3>Sensor de pressão</h3>
+<p>Possibilita acompanhar a pressão em componentes compatíveis e projetados para essa finalidade.</p>
+<span class="sensor-label">Pressão</span>
+</div>
+<div class="card">
+<div class="sensor-icon">⚡</div>
+<h3>Monitoramento elétrico</h3>
+<p>Instrumentação apropriada pode acompanhar tensão, corrente e consumo elétrico.</p>
+<span class="sensor-label">Energia</span>
+</div>
+<div class="card">
+<div class="sensor-icon">🔌</div>
+<h3>ESP32</h3>
+<p>Microcontrolador com recursos de processamento e comunicação sem fio.</p>
+<span class="sensor-label">Integração</span>
+</div>
+<div class="card">
+<div class="sensor-icon">💻</div>
+<h3>Computador ou servidor</h3>
+<p>Ambiente responsável por disponibilizar os registros e a interface digital.</p>
+<span class="sensor-label">Plataforma</span>
+</div>
+</div>
+<p class="note">
+Observação: os sensores são possibilidades de instrumentação.
+A seleção final deve considerar faixa de medição,
+compatibilidade, calibração e requisitos de segurança.
+</p>
+</div>
+</section>
+
+<!-- 06. DASHBOARD -->
+
+<section id="dashboard">
+<div class="container">
+<span class="tag">05 / Interface digital</span>
+<h2 class="section-title">Painel de <span class="highlight">monitoramento</span></h2>
+<p class="section-subtitle">
+Uma demonstração visual de como os dados poderão
+ser organizados na plataforma H2V-TRACE.
+</p>
+
+<div class="dashboard">
+<div class="dashboard-head">
+<h3 style="color:var(--green)">H2V-TRACE / DASHBOARD</h3>
+<span class="demo">DEMONSTRAÇÃO ILUSTRATIVA</span>
+</div>
+
+<div class="metrics">
+<div class="metric"><small>Fluxo de água</small><strong>2,4 L/min</strong><small>Valor fictício</small></div>
+<div class="metric"><small>Temperatura</small><strong>28,5 °C</strong><small>Valor fictício</small></div>
+<div class="metric"><small>Pressão</small><strong>1,2 bar</strong><small>Valor fictício</small></div>
+</div>
+
+<h3 style="margin-top:30px;color:var(--green)">Registros ilustrativos</h3>
+<div class="chart" id="chart"></div>
+<div class="chart-labels">
+<span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span>
+</div>
+<p class="note">
+Os valores e o gráfico são fictícios, utilizados
+somente para demonstrar a interface. Não são
+medições reais nem comprovam desempenho,
+eficiência ou produção de hidrogênio.
+</p>
+</div>
+</div>
+</section>
+
+<!-- 07. MATERIAIS E CUSTOS -->
+
+<section id="materiais" class="dark-section">
+<div class="container">
+<span class="tag">06 / Planejamento</span>
+<h2 class="section-title">Materiais e <span class="highlight">custos</span></h2>
+<p class="section-subtitle">
+A estrutura de materiais considera os elementos
+necessários à construção de uma solução de
+aquisição, transmissão e apresentação de dados.
+</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Componente</th><th>Função</th><th>Etapa</th><th>Custo</th></tr>
+</thead>
+<tbody>
+<tr><td>ESP32</td><td>Microcontrolador</td><td>Integração</td><td>A cotar</td></tr>
+<tr><td>Sensor de fluxo</td><td>Monitoramento hidráulico</td><td>Instrumentação</td><td>A cotar</td></tr>
+<tr><td>Sensor de temperatura</td><td>Monitoramento térmico</td><td>Instrumentação</td><td>A cotar</td></tr>
+<tr><td>Sensor de pressão</td><td>Monitoramento de pressão</td><td>Instrumentação</td><td>A cotar</td></tr>
+<tr><td>Sensor elétrico</td><td>Monitoramento de energia</td><td>Instrumentação</td><td>A cotar</td></tr>
+<tr><td>Cabos e conexões</td><td>Integração dos componentes</td><td>Montagem</td><td>A cotar</td></tr>
+<tr><td>Plataforma digital</td><td>Organização dos dados</td><td>Software</td><td>A definir</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">
+Os custos ainda precisam ser preenchidos com cotações
+dos componentes efetivamente escolhidos. A tabela
+não representa um orçamento final.
+</p>
+</div>
+</section>
+
+<!-- 08. METODOLOGIA -->
+
+<section id="metodologia">
+<div class="container">
+<span class="tag">07 / Desenvolvimento</span>
+<h2 class="section-title">Etapas de <span class="highlight">desenvolvimento</span></h2>
+<p class="section-subtitle">
+O desenvolvimento pode ser organizado em etapas
+progressivas, desde o planejamento até a validação.
+</p>
+
+<div class="grid-2">
+<div class="card step">
+<div class="step-number">01</div>
+<div><h3>Pesquisa e fundamentação</h3><p>Estudo do Hidrogênio Verde, da instrumentação e das tecnologias de monitoramento.</p></div>
+</div>
+<div class="card step">
+<div class="step-number">02</div>
+<div><h3>Planejamento</h3><p>Definição dos parâmetros, dos sensores e da arquitetura da plataforma.</p></div>
+</div>
+<div class="card step">
+<div class="step-number">03</div>
+<div><h3>Integração eletrônica</h3><p>Preparação do microcontrolador e integração dos sensores selecionados.</p></div>
+</div>
+<div class="card step">
+<div class="step-number">04</div>
+<div><h3>Desenvolvimento digital</h3><p>Criação da interface e da estrutura de armazenamento dos registros.</p></div>
+</div>
+<div class="card step">
+<div class="step-number">05</div>
+<div><h3>Testes e validação</h3><p>Verificação da aquisição, transmissão e apresentação correta dos dados.</p></div>
+</div>
+<div class="card step">
+<div class="step-number">06</div>
+<div><h3>Análise dos resultados</h3><p>Avaliação do funcionamento e identificação de melhorias para a solução.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 09. RESULTADOS -->
+
+<section id="resultados" class="dark-section">
+<div class="container">
+<span class="tag">08 / Perspectivas</span>
+<h2 class="section-title">Resultados <span class="highlight">esperados</span></h2>
+<p class="section-subtitle">
+A proposta pretende gerar uma estrutura tecnológica
+capaz de contribuir com a organização e a interpretação
+de informações de processos associados ao H₂V.
+</p>
+
+<div class="grid-3">
+<div class="card"><h3>Centralização</h3><p>Reunir informações de diferentes sensores em um ambiente digital.</p></div>
+<div class="card"><h3>Rastreabilidade</h3><p>Organizar registros históricos para acompanhamento e consulta.</p></div>
+<div class="card"><h3>Visualização</h3><p>Facilitar a leitura dos dados por meio de gráficos e indicadores.</p></div>
+<div class="card"><h3>Integração</h3><p>Estabelecer comunicação entre componentes eletrônicos e software.</p></div>
+<div class="card"><h3>Análise</h3><p>Oferecer informações que apoiem a avaliação de parâmetros operacionais.</p></div>
+<div class="card"><h3>Expansão</h3><p>Permitir futuras melhorias na arquitetura e inclusão de novos parâmetros.</p></div>
+</div>
+</div>
+</section>
+
+<!-- 10. APLICAÇÕES FUTURAS -->
+
+<section id="aplicacoes">
+<div class="container">
+<span class="tag">09 / Possibilidades</span>
+<h2 class="section-title">Aplicações e <span class="highlight">futuro</span></h2>
+<p class="section-subtitle">
+A arquitetura poderá ser explorada em diferentes
+contextos de pesquisa e desenvolvimento tecnológico.
+</p>
+
+<div class="grid-2">
+<div class="card"><h3>Pesquisa científica</h3><p>Apoio à organização de informações em estudos e experimentos relacionados à energia.</p></div>
+<div class="card"><h3>Instalações experimentais</h3><p>Possibilidade de acompanhar variáveis em sistemas de teste compatíveis.</p></div>
+<div class="card"><h3>Gestão de dados</h3><p>Estruturação de históricos e indicadores para consulta e interpretação.</p></div>
+<div class="card"><h3>Transição energética</h3><p>Contribuição tecnológica para iniciativas que estudam alternativas energéticas sustentáveis.</p></div>
+</div>
+</div>
+</section>
+
+<!-- 11. CONCLUSÃO -->
+
+<section id="conclusao" class="conclusion">
+<div class="container">
+<span class="tag">10 / Considerações finais</span>
+<h2 class="section-title">Inovação para uma energia <span class="highlight">mais sustentável</span></h2>
+<p>
+O H2V-TRACE propõe a integração entre sensores,
+microcontroladores e ferramentas digitais para
+organizar e acompanhar informações relacionadas
+a processos associados ao Hidrogênio Verde.
+</p>
+<p>
+Ao unir instrumentação e tecnologia da informação,
+o projeto busca desenvolver uma solução que favoreça
+a rastreabilidade, a visualização e a análise de dados,
+contribuindo para a pesquisa e o desenvolvimento
+de tecnologias ligadas à transição energética.
+</p>
+<a href="#inicio" class="btn">Voltar ao início ↑</a>
+</div>
+</section>
+
+<footer>
+<div class="container footer-content">
+<div class="logo">H2V<span>-TRACE</span></div>
+<p>Tecnologia • Monitoramento • Rastreabilidade</p>
+<p>© 2026 H2V-TRACE</p>
+</div>
+</footer>
+
+<script>
+const menuBtn=document.getElementById("menuBtn");
+const navLinks=document.getElementById("navLinks");
+
+menuBtn.addEventListener("click",()=>{
+    navLinks.classList.toggle("active");
+});
+
+document.querySelectorAll(".nav-links a").forEach(link=>{
+    link.addEventListener("click",()=>{
+        navLinks.classList.remove("active");
+    });
+});
+
+const values=[35,55,45,70,60,85,65];
+const chart=document.getElementById("chart");
+
+values.forEach(value=>{
+    const bar=document.createElement("div");
+    bar.className="bar";
+    bar.style.height=value+"%";
+    chart.appendChild(bar);
+});
+</script>
+
+</body>
+</html>
